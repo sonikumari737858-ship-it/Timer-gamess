@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10 Second Master</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+            padding: 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #ff9a00, #ffcc00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0c8ff;
+            margin-bottom: 25px;
+        }
+        
+        /* Game Stats */
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 18px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stat-box {
+            text-align: center;
+            flex: 1;
+            padding: 10px;
+        }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #4dabf7;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: #b0d0ff;
+            margin-top: 5px;
+        }
+        
+        .best-score {
+            color: #ffd43b;
+        }
+        
+        /* Timer Display */
+        .timer-container {
+            position: relative;
+            width: 100%;
+            margin-bottom: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 30px 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .target-time {
+            font-size: 1.8rem;
+            text-align: center;
+            color: #8ce99a;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .timer-display {
+            font-size: 5.5rem;
+            font-weight: 800;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(77, 171, 247, 0.7);
+            margin: 15px 0;
+            letter-spacing: 2px;
+        }
+        
+        .timer-progress {
+            height: 8px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4dabf7, #339af0);
+            border-radius: 4px;
+            transition: width 0.05s linear;
+        }
+        
+        /* Controls */
+        .controls-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        
+        .main-button {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(145deg, #ff6b6b, #ff8e8e);
+            color: white;
+            font-size: 2.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin: 20px 0;
+            box-shadow: 0 12px 25px rgba(255, 107, 107, 0.4);
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .main-button:active {
+            transform: scale(0.95);
+            box-shadow: 0 6px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        .main-button.running {
+            background: linear-gradient(145deg, #51cf66, #69db7c);
+            box-shadow: 0 12px 25px rgba(81, 207, 102, 0.4);
+        }
+        
+        .button-glow {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .main-button.running .button-glow {
+            opacity: 1;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 0.3; }
+            100% { transform: scale(1); opacity: 0.7; }
+        }
+        
+        .secondary-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .action-button {
+            padding: 14px 28px;
+            border-radius: 50px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-width: 160px;
+        }
+        
+        .retry-button {
+            background: linear-gradient(145deg, #339af0, #1c7ed6);
+            color: white;
+            box-shadow: 0 6px 15px rgba(51, 154, 240, 0.3);
+        }
+        
+        .sound-button {
+            background: linear-gradient(145deg, #7950f2, #5f3dc4);
+            color: white;
+            box-shadow: 0 6px 15px rgba(121, 80, 242, 0.3);
+        }
+        
+        .action-button:active {
+            transform: translateY(3px);
+        }
+        
+        /* Results Display */
+        .results-container {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+        
+        .results-container.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .result-title {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .result-perfect {
+            color: #ffd43b;
+            text-shadow: 0 0 10px rgba(255, 212, 59, 0.5);
+        }
+        
+        .result-good {
+            color: #69db7c;
+        }
+        
+        .result-early, .result-late {
+            color: #ffa8a8;
+        }
+        
+        .result-time {
+            font-size: 1.8rem;
+            margin: 15px 0;
+            color: #a5d8ff;
+            font-weight: 600;
+        }
+        
+        .result-points {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #ffd43b;
+            margin: 15px 0;
+        }
+        
+        .result-feedback {
+            font-size: 1.4rem;
+            margin-top: 15px;
+            color: #b0d0ff;
+        }
+        
+        /* Instructions */
+        .instructions {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .instructions h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #74c0fc;
+        }
+        
+        .instructions p {
+            margin-bottom: 12px;
+            line-height: 1.5;
+            color: #b0d0ff;
+        }
+        
+        .instructions-list {
+            text-align: left;
+            max-width: 500px;
+            margin: 0 auto;
+            padding-left: 20px;
+        }
+        
+        .instructions-list li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .stats-container {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            .stat-value {
+                font-size: 1.8rem;
+            }
+            
+            .timer-display {
+                font-size: 4.5rem;
+            }
+            
+            .main-button {
+                width: 180px;
+                height: 180px;
+                font-size: 1.9rem;
+            }
+            
+            .secondary-controls {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+            
+            .action-button {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .result-title {
+                font-size: 1.8rem;
+            }
+            
+            .result-points {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .timer-display {
+                font-size: 3.5rem;
+            }
+            
+            .main-button {
+                width: 160px;
+                height: 160px;
+                font-size: 1.6rem;
+            }
+        }
+        
+        /* Animation for perfect score */
+        @keyframes perfectGlow {
+            0% { text-shadow: 0 0 5px #ffd43b; }
+            50% { text-shadow: 0 0 20px #ffd43b, 0 0 30px #ffd43b; }
+            100% { text-shadow: 0 0 5px #ffd43b; }
+        }
+        
+        .perfect-animation {
+            animation: perfectGlow 1s infinite;
+        }
+        
+        /* Sound toggle state */
+        .sound-off .sound-icon {
+            color: #ff6b6b;
+        }
+        
+        /* Game over state */
+        .game-over .main-button {
+            background: linear-gradient(145deg, #868e96, #495057);
+            box-shadow: 0 12px 25px rgba(134, 142, 150, 0.2);
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>10 SECOND MASTER</h1>
+            <p class="subtitle">Stop the timer at exactly 10.00 seconds to earn maximum points!</p>
+        </header>
+        
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-value" id="currentScore">0</div>
+                <div class="stat-label">CURRENT SCORE</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="roundCount">1</div>
+                <div class="stat-label">ROUND</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value best-score" id="bestScore">0</div>
+                <div class="stat-label">BEST SCORE</div>
+            </div>
+        </div>
+        
+        <div class="timer-container">
+            <div class="target-time">TARGET TIME: <span id="targetTime">10.00</span> SECONDS</div>
+            <div class="timer-display" id="timerDisplay">0.00</div>
+            <div class="timer-progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+        
+        <div class="controls-container">
+            <button class="main-button" id="mainButton">
+                <span id="buttonText">START</span>
+                <div class="button-glow"></div>
+            </button>
+            
+            <div class="secondary-controls">
+                <button class="action-button retry-button" id="retryButton">
+                    <i class="fas fa-redo"></i> NEW ROUND
+                </button>
+                <button class="action-button sound-button" id="soundButton">
+                    <i class="fas fa-volume-up sound-icon"></i> SOUND ON
+                </button>
+            </div>
+        </div>
+        
+        <div class="results-container" id="resultsContainer">
+            <div class="result-title" id="resultTitle">WAITING FOR YOUR ATTEMPT</div>
+            <div class="result-time" id="resultTime">-</div>
+            <div class="result-points" id="resultPoints">0</div>
+            <div class="result-feedback" id="resultFeedback">Click START to begin the timer</div>
+        </div>
+        
+        <div class="instructions">
+            <h3>HOW TO PLAY</h3>
+            <ul class="instructions-list">
+                <li>Press <strong>START</strong> to begin the timer</li>
+                <li>Press <strong>STOP</strong> when you think it's exactly 10.00 seconds</li>
+                <li>Score is based on how close you are to 10.00 seconds</li>
+                <li>Exactly 10.00 = <strong>1000 points + Perfect Bonus!</strong></li>
+                <li>Try to beat your high score across multiple rounds</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Game Variables
+        let gameState = 'ready'; // 'ready', 'running', 'stopped'
+        let startTime = 0;
+        let currentTime = 0;
+        let timerInterval = null;
+        let currentScore = 0;
+        let roundCount = 1;
+        let bestScore = 0;
+        let soundEnabled = true;
+        
+        // DOM Elements
+        const timerDisplay = document.getElementById('timerDisplay');
+        const progressBar = document.getElementById('progressBar');
+        const mainButton = document.getElementById('mainButton');
+        const buttonText = document.getElementById('buttonText');
+        const retryButton = document.getElementById('retryButton');
+        const soundButton = document.getElementById('soundButton');
+        const soundIcon = document.querySelector('.sound-icon');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultTime = document.getElementById('resultTime');
+        const resultPoints = document.getElementById('resultPoints');
+        const resultFeedback = document.getElementById('resultFeedback');
+        const currentScoreEl = document.getElementById('currentScore');
+        const roundCountEl = document.getElementById('roundCount');
+        const bestScoreEl = document.getElementById('bestScore');
+        
+        // Audio Context and Sounds
+        let audioContext;
+        let startSound, stopSound, perfectSound;
+        
+        // Initialize the game
+        function initGame() {
+            // Load best score from localStorage
+            const savedBestScore = localStorage.getItem('10secondMasterBestScore');
+            if (savedBestScore) {
+                bestScore = parseInt(savedBestScore);
+                bestScoreEl.textContent = bestScore;
+            }
+            
+            // Initialize audio
+            initAudio();
+            
+            // Set up event listeners
+            mainButton.addEventListener('click', handleMainButton);
+            retryButton.addEventListener('click', startNewRound);
+            soundButton.addEventListener('click', toggleSound);
+            
+            // Touch event listeners for mobile
+            mainButton.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                handleMainButton();
+            });
+            
+            // Show initial state
+            updateUI();
+        }
+        
+        // Initialize audio system
+        function initAudio() {
+            try {
+                // Create audio context
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Function to create a simple beep sound
+                function createBeepSound(frequency, duration, type = 'sine') {
+                    return function() {
+                        if (!soundEnabled || !audioContext) return;
+                        
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.frequency.value = frequency;
+                        oscillator.type = type;
+                        
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+                        
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + duration);
+                    };
+                }
+                
+                // Create sounds
+                startSound = createBeepSound(800, 0.1, 'sine');
+                stopSound = createBeepSound(600, 0.1, 'sine');
+                perfectSound = createBeepSound(1000, 0.5, 'sine');
+                
+            } catch (e) {
+                console.log("Audio not supported or disabled");
+                soundEnabled = false;
+                soundButton.classList.add('sound-off');
+                soundIcon.className = 'fas fa-volume-mute sound-icon';
+                soundButton.innerHTML = '<i class="fas fa-volume-mute sound-icon"></i> SOUND OFF';
+            }
+        }
+        
+        // Handle main button click (Start/Stop)
+        function handleMainButton() {
+            switch(gameState) {
+                case 'ready':
+                    startTimer();
+                    break;
+                case 'running':
+                    stopTimer();
+                    break;
+                case 'stopped':
+                    // Do nothing, need to click retry
+                    break;
+            }
+        }
+        
+        // Start the timer
+        function startTimer() {
+            if (gameState !== 'ready') return;
+            
+            // Play start sound
+            if (soundEnabled && startSound) startSound();
+            
+            // Set game state
+            gameState = 'running';
+            startTime = performance.now();
+            
+            // Start animation frame loop for smooth timer
+            timerInterval = requestAnimationFrame(updateTimer);
+            
+            // Update UI
+            updateUI();
+        }
+        
+        // Update the timer display
+        function updateTimer() {
+            if (gameState !== 'running') return;
+            
+            // Calculate elapsed time
+            currentTime = performance.now() - startTime;
+            const seconds = currentTime / 1000;
+            
+            // Update timer display
+            timerDisplay.textContent = seconds.toFixed(2);
+            
+            // Update progress bar (0-15 seconds range for visual)
+            const progressPercent = Math.min(seconds / 15 * 100, 100);
+            progressBar.style.width = `${progressPercent}%`;
+            
+            // Continue the loop
+            if (gameState === 'running') {
+                timerInterval = requestAnimationFrame(updateTimer);
+            }
+        }
+        
+        // Stop the timer
+        function stopTimer() {
+            if (gameState !== 'running') return;
+            
+            // Play stop sound
+            if (soundEnabled && stopSound) stopSound();
+            
+            // Stop the timer loop
+            cancelAnimationFrame(timerInterval);
+            
+            // Set game state
+            gameState = 'stopped';
+            
+            // Calculate final time
+            const finalTime = currentTime / 1000; // Convert to seconds
+            const roundedTime = Math.round(finalTime * 100) / 100; // Round to 2 decimals
+            
+            // Calculate score
+            const score = calculateScore(roundedTime);
+            
+            // Update current score
+            currentScore += score;
+            
+            // Check for new best score
+            if (currentScore > bestScore) {
+                bestScore = currentScore;
+                localStorage.setItem('10secondMasterBestScore', bestScore.toString());
+            }
+            
+            // Show results
+            showResults(roundedTime, score);
+            
+            // Update UI
+            updateUI();
+        }
+        
+        // Calculate score based on time accuracy
+        function calculateScore(time) {
+            // Perfect score is 1000 points
+            const difference = Math.abs(time - 10.00);
+            
+            // Calculate base score (max 1000, decreases with difference)
+            let score = 0;
+            
+            if (difference === 0) {
+                // Perfect hit - 1000 points + 500 bonus
+                score = 1500;
+            } else if (difference <= 0.05) {
+                // Extremely close (within 0.05 seconds) - 800-999 points
+                score = 1000 - (difference * 2000);
+            } else if (difference <= 0.10) {
+                // Very close (within 0.10 seconds) - 600-799 points
+                score = 800 - ((difference - 0.05) * 4000);
+            } else if (difference <= 0.20) {
+                // Close (within 0.20 seconds) - 400-599 points
+                score = 600 - ((difference - 0.10) * 2000);
+            } else if (difference <= 0.50) {
+                // Fair (within 0.50 seconds) - 100-399 points
+                score = 400 - ((difference - 0.20) * 1000);
+            } else if (difference <= 1.00) {
+                // Poor (within 1.00 second) - 10-99 points
+                score = 100 - ((difference - 0.50) * 180);
+            } else {
+                // Very poor - 1-9 points
+                score = Math.max(1, 10 - difference);
+            }
+            
+            return Math.round(score);
+        }
+        
+        // Show results after stopping timer
+        function showResults(time, score) {
+            // Determine result category
+            const difference = Math.abs(time - 10.00);
+            let title = "";
+            let titleClass = "";
+            let feedback = "";
+            
+            if (difference === 0) {
+                title = "PERFECT!";
+                titleClass = "result-perfect perfect-animation";
+                feedback = "Absolutely flawless timing! You're a 10 Second Master!";
+                
+                // Play perfect sound
+                if (soundEnabled && perfectSound) perfectSound();
+            } else if (difference <= 0.05) {
+                title = "EXCELLENT!";
+                titleClass = "result-good";
+                feedback = "Incredible precision! Almost perfect!";
+            } else if (difference <= 0.10) {
+                title = "GREAT JOB!";
+                titleClass = "result-good";
+                feedback = "Very close to the target!";
+            } else if (difference <= 0.20) {
+                title = "GOOD!";
+                titleClass = "result-good";
+                feedback = "Nice timing!";
+            } else if (difference <= 0.50) {
+                title = "NOT BAD";
+                titleClass = "";
+                feedback = "Decent attempt. Try to get closer!";
+            } else if (time < 10.00) {
+                title = "TOO EARLY";
+                titleClass = "result-early";
+                feedback = "You stopped the timer too soon. Wait a bit longer next time!";
+            } else {
+                title = "TOO LATE";
+                titleClass = "result-late";
+                feedback = "You stopped the timer too late. Try stopping a bit sooner!";
+            }
+            
+            // Update results display
+            resultTitle.textContent = title;
+            resultTitle.className = "result-title " + titleClass;
+            resultTime.textContent = `Stopped at: ${time.toFixed(2)} seconds`;
+            resultPoints.textContent = `+${score} POINTS`;
+            resultFeedback.textContent = feedback;
+            
+            // Show results container with animation
+            resultsContainer.classList.add('show');
+        }
+        
+        // Start a new round
+        function startNewRound() {
+            // Reset timer
+            timerDisplay.textContent = "0.00";
+            progressBar.style.width = "0%";
+            
+            // Increment round count
+            roundCount++;
+            
+            // Reset game state
+            gameState = 'ready';
+            
+            // Hide results
+            resultsContainer.classList.remove('show');
+            
+            // Update UI
+            updateUI();
+        }
+        
+        // Toggle sound on/off
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            
+            if (soundEnabled) {
+                soundButton.classList.remove('sound-off');
+                soundIcon.className = 'fas fa-volume-up sound-icon';
+                soundButton.innerHTML = '<i class="fas fa-volume-up sound-icon"></i> SOUND ON';
+            } else {
+                soundButton.classList.add('sound-off');
+                soundIcon.className = 'fas fa-volume-mute sound-icon';
+                soundButton.innerHTML = '<i class="fas fa-volume-mute sound-icon"></i> SOUND OFF';
+            }
+        }
+        
+        // Update UI based on game state
+        function updateUI() {
+            // Update button text and style
+            if (gameState === 'ready') {
+                buttonText.textContent = 'START';
+                mainButton.classList.remove('running');
+            } else if (gameState === 'running') {
+                buttonText.textContent = 'STOP';
+                mainButton.classList.add('running');
+            } else if (gameState === 'stopped') {
+                buttonText.textContent = 'STOPPED';
+                mainButton.classList.remove('running');
+            }
+            
+            // Update stats display
+            currentScoreEl.textContent = currentScore;
+            roundCountEl.textContent = roundCount;
+            bestScoreEl.textContent = bestScore;
+            
+            // Update container class for game over state
+            if (gameState === 'stopped') {
+                document.querySelector('.container').classList.add('game-over');
+            } else {
+                document.querySelector('.container').classList.remove('game-over');
+            }
+        }
+        
+        // Initialize the game when page loads
+        window.addEventListener('load', initGame);
+    </script>
+</body> 
+</html>
